@@ -54,6 +54,7 @@ import com.poc.appcomponents.invertedtext.ui.InvertedTextScreen
 import com.poc.appcomponents.redactedcard.ui.RedactionDemoScreen
 import com.poc.appcomponents.searchablelist.ui.BillerSearchScreen
 import com.poc.appcomponents.stepper.ui.VerticalStepperScreen
+import com.poc.appcomponents.privacytext.ui.PrivacyTextScreen
 
 /**
  * Available screen destinations in the AppComponents catalog.
@@ -73,6 +74,7 @@ sealed interface AppDestination {
     data object InvertedTextFullScreen : AppDestination
     data object RedactedCardFullScreen : AppDestination
     data object VerticalStepperFullScreen : AppDestination
+    data object PrivacyTextFullScreen : AppDestination
 }
 
 /**
@@ -149,6 +151,9 @@ fun MainScreen(
                         },
                         onOpenVerticalStepperFullScreen = {
                             currentDestination = AppDestination.VerticalStepperFullScreen
+                        },
+                        onOpenPrivacyTextFullScreen = {
+                            currentDestination = AppDestination.PrivacyTextFullScreen
                         }
                     )
                 }
@@ -260,6 +265,14 @@ fun MainScreen(
                         }
                     )
                 }
+
+                is AppDestination.PrivacyTextFullScreen -> {
+                    PrivacyTextScreen(
+                        onNavigateBack = {
+                            currentDestination = AppDestination.Home
+                        }
+                    )
+                }
             }
         }
 
@@ -308,6 +321,7 @@ private fun HomeScreen(
     onOpenInvertedTextFullScreen: () -> Unit,
     onOpenRedactedCardFullScreen: () -> Unit,
     onOpenVerticalStepperFullScreen: () -> Unit,
+    onOpenPrivacyTextFullScreen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -345,6 +359,44 @@ private fun HomeScreen(
             )
 
             Spacer(modifier = Modifier.height(8.dp))
+
+            // Card for PrivacyText Reusable Components Showcase
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "PrivacyText Reusable Components",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+
+                    Text(
+                        text = "Reusable components for masking sensitive data (bank accounts, emails, API keys, balances) with different styles (Inline Masked, Badge Tag, Card Banner, Tap-to-Reveal) and animation effects (Cross-Fade, Cipher Decramble, Slide Shutter, Blur & Alpha).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Button(
+                        onClick = onOpenPrivacyTextFullScreen,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Open PrivacyText Showcase", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
 
             // Card for Vertical Stepper Workflow Showcase
             Card(
