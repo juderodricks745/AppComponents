@@ -1,10 +1,11 @@
-package com.poc.appcomponents.otp.ui
+package com.poc.appcomponents
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import com.poc.appcomponents.otp.mvi.OtpUiState
+import com.poc.appcomponents.otp.ui.OtpScreenContent
 import com.poc.appcomponents.ui.theme.AppComponentsTheme
 
 @PreviewTest
