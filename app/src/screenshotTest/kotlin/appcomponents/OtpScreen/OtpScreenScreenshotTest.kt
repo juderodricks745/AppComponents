@@ -1,4 +1,4 @@
-package com.poc.appcomponents
+package appcomponents.OtpScreen
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
