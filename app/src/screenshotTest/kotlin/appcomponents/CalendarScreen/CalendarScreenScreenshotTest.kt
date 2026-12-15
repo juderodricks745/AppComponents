@@ -56,7 +56,9 @@ fun CalendarScreenSinglePreviewTest() {
             isCurrentMonth = true,
             isToday = day == 10,
             priceText = "₹${1800 + (day * 40)}",
-            isDeparture = day == 10
+            isDeparture = day == 10,
+            isInRange = false,
+            isReturn = false
         )
     }
     val sampleMonths = listOf(
