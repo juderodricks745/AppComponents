@@ -97,7 +97,14 @@ A rich showcase Android application built with **Jetpack Compose** and **Kotlin*
   - `ExpandableTextCard` with visual overflow detection (`hasVisualOverflow`) and conditional "Read More..." toggle.
   - Animated height expansion (`animateContentSize`) and configurable collapsed max lines.
 
-### 15. Vertical Stepper (`stepper`)
+### 15. Interactive Flight Seat Selection (`flightseat`)
+- **Description**: Dynamic cabin seating map supporting flexible backend layout strings ('2-3-2', '3-4-3', '5-5'), aisle gaps, and tier pricing colors.
+- **Key Features**:
+  - `FlightSeatMap` dynamically parsing layout configuration strings with aisle spacing.
+  - Color-coded seat tiers: Free (default), Less than ₹500 (<₹500), More than ₹500 (>₹500), Selected, and Occupied.
+  - `SeatDetailsDialog` popup displaying seat details, TV support, legroom, and pricing.
+
+### 16. Vertical Stepper (`stepper`)
 - **Description**: Multi-step workflow component with vertical orientation.
 - **Key Features**:
   - `VerticalStepperScreen` supporting step validation, expansion/collapse, and completion tracking.
