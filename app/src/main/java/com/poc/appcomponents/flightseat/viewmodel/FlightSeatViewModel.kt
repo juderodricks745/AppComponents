@@ -1,15 +1,20 @@
 package com.poc.appcomponents.flightseat.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.poc.appcomponents.flightseat.data.CabinConfigOption
 import com.poc.appcomponents.flightseat.data.FlightSeat
 import com.poc.appcomponents.flightseat.data.SeatPosition
 import com.poc.appcomponents.flightseat.data.SeatStatus
 import com.poc.appcomponents.flightseat.data.SeatTier
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 data class FlightSeatUiState(
@@ -22,22 +27,48 @@ data class FlightSeatUiState(
         CabinConfigOption("Regional Jet (2-2)", "Embraer E175", "AB CD")
     ),
     val rows: List<List<FlightSeat>> = emptyList(),
-    val selectedSeat: FlightSeat? = null,
+    val selectedSeats: List<FlightSeat> = emptyList(),
+    val activeSeatForDialog: FlightSeat? = null,
     val showSeatDialog: Boolean = false,
-    val totalPassengers: Int = 1
+    val totalPassengers: Int = 1,
+    val availablePassengerCounts: List<Int> = listOf(1, 2, 3, 4, 5, 6)
 )
+
+sealed interface FlightSeatUiEffect {
+    data class ShowSnackbar(val message: String) : FlightSeatUiEffect
+}
 
 class FlightSeatViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(FlightSeatUiState())
     val uiState: StateFlow<FlightSeatUiState> = _uiState.asStateFlow()
+
+    private val _uiEffect = Channel<FlightSeatUiEffect>(Channel.BUFFERED)
+    val uiEffect: Flow<FlightSeatUiEffect> = _uiEffect.receiveAsFlow()
 
     init {
         generateSeatsForConfig(_uiState.value.selectedConfig)
     }
 
     fun selectConfig(config: CabinConfigOption) {
-        _uiState.update { it.copy(selectedConfig = config, selectedSeat = null) }
+        _uiState.update { it.copy(selectedConfig = config, selectedSeats = emptyList()) }
         generateSeatsForConfig(config)
+    }
+
+    fun setTotalPassengers(count: Int) {
+        _uiState.update { state ->
+            val trimmedSeats = state.selectedSeats.take(count)
+            val unselectedIds = state.selectedSeats.drop(count).map { it.id }
+            val updatedRows = state.rows.map { row ->
+                row.map { seat ->
+                    if (seat.id in unselectedIds) seat.copy(status = SeatStatus.AVAILABLE) else seat
+                }
+            }
+            state.copy(
+                totalPassengers = count,
+                selectedSeats = trimmedSeats,
+                rows = updatedRows
+            )
+        }
     }
 
     private fun generateSeatsForConfig(config: CabinConfigOption) {
@@ -90,25 +121,49 @@ class FlightSeatViewModel : ViewModel() {
 
     fun onSeatClicked(seat: FlightSeat) {
         if (seat.status == SeatStatus.OCCUPIED) return
-        _uiState.update { it.copy(selectedSeat = seat, showSeatDialog = true) }
+        _uiState.update { it.copy(activeSeatForDialog = seat, showSeatDialog = true) }
     }
 
     fun dismissSeatDialog() {
-        _uiState.update { it.copy(showSeatDialog = false) }
+        _uiState.update { it.copy(showSeatDialog = false, activeSeatForDialog = null) }
     }
 
     fun confirmSeatSelection(seat: FlightSeat) {
-        _uiState.update { state ->
-            val updatedRows = state.rows.map { row ->
+        val state = _uiState.value
+        val isAlreadySelected = state.selectedSeats.any { it.id == seat.id }
+
+        if (!isAlreadySelected && state.selectedSeats.size >= state.totalPassengers) {
+            // Dismiss dialog and show snackbar limit error
+            _uiState.update { it.copy(showSeatDialog = false, activeSeatForDialog = null) }
+            viewModelScope.launch {
+                _uiEffect.send(FlightSeatUiEffect.ShowSnackbar("Cannot select more than ${state.totalPassengers} passenger${if (state.totalPassengers > 1) "s" else ""}"))
+            }
+            return
+        }
+
+        _uiState.update { currentState ->
+            val newSelectedSeats = if (isAlreadySelected) {
+                currentState.selectedSeats.filter { it.id != seat.id }
+            } else {
+                currentState.selectedSeats + seat
+            }
+
+            val selectedIds = newSelectedSeats.map { it.id }
+            val updatedRows = currentState.rows.map { row ->
                 row.map { s ->
                     when {
-                        s.id == seat.id -> s.copy(status = SeatStatus.SELECTED)
-                        s.status == SeatStatus.SELECTED && s.rowNumber == seat.rowNumber -> s.copy(status = SeatStatus.AVAILABLE)
+                        s.id in selectedIds -> s.copy(status = SeatStatus.SELECTED)
+                        s.status == SeatStatus.SELECTED -> s.copy(status = SeatStatus.AVAILABLE)
                         else -> s
                     }
                 }
             }
-            state.copy(rows = updatedRows, showSeatDialog = false, selectedSeat = seat)
+            currentState.copy(
+                rows = updatedRows,
+                showSeatDialog = false,
+                activeSeatForDialog = null,
+                selectedSeats = newSelectedSeats
+            )
         }
     }
 }

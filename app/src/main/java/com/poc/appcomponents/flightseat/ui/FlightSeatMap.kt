@@ -3,9 +3,9 @@ package com.poc.appcomponents.flightseat.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -25,7 +24,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.poc.appcomponents.flightseat.data.FlightSeat
@@ -35,118 +37,148 @@ import com.poc.appcomponents.flightseat.data.SeatStatus
 fun FlightSeatMap(
     layoutString: String,
     rows: List<List<FlightSeat>>,
+    activeSeat: FlightSeat?,
     onSeatClick: (FlightSeat) -> Unit,
+    onDismissDialog: () -> Unit,
+    onConfirmSeat: (FlightSeat) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val blocks = layoutString.split(" ")
-    val horizontalScrollState = rememberScrollState()
+    val totalSeatsInRow = blocks.sumOf { it.length }
+    val aisleGapCount = maxOf(0, blocks.size - 1)
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .horizontalScroll(horizontalScrollState)
+            .padding(horizontal = 4.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        val availableWidth = maxWidth
+        val horizontalPadding = 12.dp
+        val aisleGapWidth = 26.dp
+        val seatSpacing = 4.dp
+
+        val totalSpacingWidth = (seatSpacing * (totalSeatsInRow - blocks.size)) +
+                (aisleGapWidth * aisleGapCount) + horizontalPadding
+        val netWidthForSeats = availableWidth - totalSpacingWidth
+
+        val calculatedSeatSize = if (totalSeatsInRow > 0) {
+            (netWidthForSeats / totalSeatsInRow).coerceIn(22.dp, 36.dp)
+        } else {
+            32.dp
+        }
+        val seatTextSize = (calculatedSeatSize.value * 0.29f).sp
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(480.dp)
         ) {
-            // Column Letters Header
-            Row(
+            Column(
                 modifier = Modifier
-                    .padding(bottom = 12.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+                    .fillMaxWidth()
+                    .align(Alignment.TopCenter),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(modifier = Modifier.width(36.dp))
-                blocks.forEachIndexed { blockIndex, block ->
-                    if (blockIndex > 0) {
-                        Spacer(modifier = Modifier.width(24.dp))
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        block.forEach { char ->
-                            Box(
-                                modifier = Modifier.size(36.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = char.toString(),
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                // Column Letters Header
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    blocks.forEachIndexed { blockIndex, block ->
+                        if (blockIndex > 0) {
+                            Spacer(modifier = Modifier.width(aisleGapWidth))
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(seatSpacing)) {
+                            block.forEach { char ->
+                                Box(
+                                    modifier = Modifier.size(calculatedSeatSize),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = char.toString(),
+                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = (seatTextSize.value * 1.1f).sp, fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }
                 }
-                Spacer(modifier = Modifier.width(36.dp))
-            }
 
-            // Rows
-            LazyColumn(
-                modifier = Modifier.height(420.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(rows) { rowSeats ->
-                    val rowNum = rowSeats.firstOrNull()?.rowNumber ?: 0
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // Row Number Left
-                        Box(
-                            modifier = Modifier.width(36.dp),
-                            contentAlignment = Alignment.Center
+                // Rows (Static, never shift when popover appears)
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(420.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    items(rows) { rowSeats ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = rowNum.toString(),
-                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        var seatIndex = 0
-                        blocks.forEachIndexed { blockIndex, block ->
-                            if (blockIndex > 0) {
-                                Box(
-                                    modifier = Modifier
-                                        .width(24.dp)
-                                        .height(36.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
+                            var seatIndex = 0
+                            blocks.forEachIndexed { blockIndex, block ->
+                                if (blockIndex > 0) {
                                     Box(
                                         modifier = Modifier
-                                            .width(2.dp)
-                                            .height(20.dp)
-                                            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                                    )
-                                }
-                            }
-
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                block.forEach { _ ->
-                                    if (seatIndex < rowSeats.size) {
-                                        val seat = rowSeats[seatIndex]
-                                        SeatButton(
-                                            seat = seat,
-                                            onClick = { onSeatClick(seat) }
+                                            .width(aisleGapWidth)
+                                            .height(calculatedSeatSize),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .width(1.5.dp)
+                                                .height(calculatedSeatSize * 0.6f)
+                                                .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                         )
-                                        seatIndex++
+                                    }
+                                }
+
+                                Row(horizontalArrangement = Arrangement.spacedBy(seatSpacing)) {
+                                    block.forEach { _ ->
+                                        if (seatIndex < rowSeats.size) {
+                                            val seat = rowSeats[seatIndex]
+                                            SeatButton(
+                                                seat = seat,
+                                                seatSize = calculatedSeatSize,
+                                                textSize = seatTextSize,
+                                                onClick = { onSeatClick(seat) }
+                                            )
+                                            seatIndex++
+                                        }
                                     }
                                 }
                             }
                         }
-
-                        // Row Number Right
-                        Box(
-                            modifier = Modifier.width(36.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = rowNum.toString(),
-                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                     }
+                }
+            }
+
+            // Hovering Overlay Popover (Floats on top, does not shift seats)
+            if (activeSeat != null) {
+                val layoutChars = layoutString.replace(" ", "")
+                val colIndex = layoutChars.indexOf(activeSeat.columnLetter)
+                val arrowBias = if (layoutChars.length > 1) (colIndex.toFloat() / (layoutChars.length - 1)) * 2f - 1f else 0f
+                val isNearBottom = activeSeat.rowNumber >= rows.size - 2
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(if (isNearBottom) Alignment.TopCenter else Alignment.BottomCenter)
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    SeatPopover(
+                        seat = activeSeat,
+                        arrowBias = arrowBias,
+                        isAbove = isNearBottom,
+                        onDismiss = onDismissDialog,
+                        onConfirm = { onConfirmSeat(activeSeat) }
+                    )
                 }
             }
         }
@@ -156,6 +188,8 @@ fun FlightSeatMap(
 @Composable
 fun SeatButton(
     seat: FlightSeat,
+    seatSize: Dp,
+    textSize: TextUnit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -166,9 +200,9 @@ fun SeatButton(
             MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
         )
         SeatStatus.SELECTED -> Triple(
-            MaterialTheme.colorScheme.primary,
-            MaterialTheme.colorScheme.onPrimary,
-            MaterialTheme.colorScheme.primary
+            Color(0xFF2E7D32), // Green
+            Color.White,
+            Color(0xFF1B5E20)
         )
         SeatStatus.AVAILABLE -> when {
             seat.tier.price == 0L -> Triple(
@@ -191,17 +225,17 @@ fun SeatButton(
 
     Surface(
         modifier = modifier
-            .size(36.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .border(1.dp, borderColor, RoundedCornerShape(8.dp))
+            .size(seatSize)
+            .clip(RoundedCornerShape(6.dp))
+            .border(1.dp, borderColor, RoundedCornerShape(6.dp))
             .clickable(enabled = seat.status != SeatStatus.OCCUPIED, onClick = onClick),
         color = bgColor,
-        shape = RoundedCornerShape(8.dp)
+        shape = RoundedCornerShape(6.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
                 text = "${seat.rowNumber}${seat.columnLetter}",
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = textSize, fontWeight = FontWeight.Bold),
                 color = textColor
             )
         }
