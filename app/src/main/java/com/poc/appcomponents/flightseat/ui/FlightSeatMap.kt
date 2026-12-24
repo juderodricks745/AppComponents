@@ -3,6 +3,7 @@ package com.poc.appcomponents.flightseat.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -37,110 +39,113 @@ fun FlightSeatMap(
     modifier: Modifier = Modifier
 ) {
     val blocks = layoutString.split(" ")
+    val horizontalScrollState = rememberScrollState()
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .horizontalScroll(horizontalScrollState)
     ) {
-        // Column Letters Header
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 12.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.width(36.dp))
-            blocks.forEachIndexed { blockIndex, block ->
-                if (blockIndex > 0) {
-                    Spacer(modifier = Modifier.width(24.dp))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    block.forEach { char ->
-                        Box(
-                            modifier = Modifier.size(36.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = char.toString(),
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+            // Column Letters Header
+            Row(
+                modifier = Modifier
+                    .padding(bottom = 12.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Spacer(modifier = Modifier.width(36.dp))
+                blocks.forEachIndexed { blockIndex, block ->
+                    if (blockIndex > 0) {
+                        Spacer(modifier = Modifier.width(24.dp))
                     }
-                }
-            }
-            Spacer(modifier = Modifier.width(36.dp))
-        }
-
-        // Rows
-        LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(rows) { rowSeats ->
-                val rowNum = rowSeats.firstOrNull()?.rowNumber ?: 0
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Row Number Left
-                    Box(
-                        modifier = Modifier.width(36.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = rowNum.toString(),
-                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    var seatIndex = 0
-                    blocks.forEachIndexed { blockIndex, block ->
-                        if (blockIndex > 0) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        block.forEach { char ->
                             Box(
-                                modifier = Modifier
-                                    .width(24.dp)
-                                    .height(36.dp),
+                                modifier = Modifier.size(36.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .width(2.dp)
-                                        .height(20.dp)
-                                        .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                Text(
+                                    text = char.toString(),
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
+                    }
+                }
+                Spacer(modifier = Modifier.width(36.dp))
+            }
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            block.forEach { _ ->
-                                if (seatIndex < rowSeats.size) {
-                                    val seat = rowSeats[seatIndex]
-                                    SeatButton(
-                                        seat = seat,
-                                        onClick = { onSeatClick(seat) }
+            // Rows
+            LazyColumn(
+                modifier = Modifier.height(420.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(rows) { rowSeats ->
+                    val rowNum = rowSeats.firstOrNull()?.rowNumber ?: 0
+                    Row(
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Row Number Left
+                        Box(
+                            modifier = Modifier.width(36.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = rowNum.toString(),
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        var seatIndex = 0
+                        blocks.forEachIndexed { blockIndex, block ->
+                            if (blockIndex > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(24.dp)
+                                        .height(36.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .width(2.dp)
+                                            .height(20.dp)
+                                            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                     )
-                                    seatIndex++
+                                }
+                            }
+
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                block.forEach { _ ->
+                                    if (seatIndex < rowSeats.size) {
+                                        val seat = rowSeats[seatIndex]
+                                        SeatButton(
+                                            seat = seat,
+                                            onClick = { onSeatClick(seat) }
+                                        )
+                                        seatIndex++
+                                    }
                                 }
                             }
                         }
-                    }
 
-                    // Row Number Right
-                    Box(
-                        modifier = Modifier.width(36.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = rowNum.toString(),
-                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        // Row Number Right
+                        Box(
+                            modifier = Modifier.width(36.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = rowNum.toString(),
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
