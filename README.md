@@ -91,7 +91,13 @@ A rich showcase Android application built with **Jetpack Compose** and **Kotlin*
   - `SearchEngine` for fuzzy search and indexing.
   - `BillerSearchScreen` and `BillerSearchBottomSheet`.
 
-### 14. Vertical Stepper (`stepper`)
+### 14. Expandable Read-More Text (`expandabletext`)
+- **Description**: Collapsible long-form text component with automatic overflow detection and smooth height expansion.
+- **Key Features**:
+  - `ExpandableTextCard` with visual overflow detection (`hasVisualOverflow`) and conditional "Read More..." toggle.
+  - Animated height expansion (`animateContentSize`) and configurable collapsed max lines.
+
+### 15. Vertical Stepper (`stepper`)
 - **Description**: Multi-step workflow component with vertical orientation.
 - **Key Features**:
   - `VerticalStepperScreen` supporting step validation, expansion/collapse, and completion tracking.

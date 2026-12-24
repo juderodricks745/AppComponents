@@ -55,6 +55,7 @@ import com.poc.appcomponents.redactedcard.ui.RedactionDemoScreen
 import com.poc.appcomponents.searchablelist.ui.BillerSearchScreen
 import com.poc.appcomponents.stepper.ui.VerticalStepperScreen
 import com.poc.appcomponents.privacytext.ui.PrivacyTextScreen
+import com.poc.appcomponents.expandabletext.ui.ExpandableTextScreen
 
 /**
  * Available screen destinations in the AppComponents catalog.
@@ -75,6 +76,7 @@ sealed interface AppDestination {
     data object RedactedCardFullScreen : AppDestination
     data object VerticalStepperFullScreen : AppDestination
     data object PrivacyTextFullScreen : AppDestination
+    data object ExpandableTextFullScreen : AppDestination
 }
 
 /**
@@ -154,6 +156,9 @@ fun MainScreen(
                         },
                         onOpenPrivacyTextFullScreen = {
                             currentDestination = AppDestination.PrivacyTextFullScreen
+                        },
+                        onOpenExpandableTextFullScreen = {
+                            currentDestination = AppDestination.ExpandableTextFullScreen
                         }
                     )
                 }
@@ -273,6 +278,14 @@ fun MainScreen(
                         }
                     )
                 }
+
+                is AppDestination.ExpandableTextFullScreen -> {
+                    ExpandableTextScreen(
+                        onNavigateBack = {
+                            currentDestination = AppDestination.Home
+                        }
+                    )
+                }
             }
         }
 
@@ -322,6 +335,7 @@ private fun HomeScreen(
     onOpenRedactedCardFullScreen: () -> Unit,
     onOpenVerticalStepperFullScreen: () -> Unit,
     onOpenPrivacyTextFullScreen: () -> Unit,
+    onOpenExpandableTextFullScreen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -359,6 +373,44 @@ private fun HomeScreen(
             )
 
             Spacer(modifier = Modifier.height(8.dp))
+
+            // Card for Expandable Read-More Text Showcase
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Expandable Read-More Text",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+
+                    Text(
+                        text = "Collapsible long-form text component that automatically detects overflow using text layout measurement, displays 'Read More...' conditionally, and animates smooth height expansion.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Button(
+                        onClick = onOpenExpandableTextFullScreen,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Open Expandable Text Showcase", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
 
             // Card for PrivacyText Reusable Components Showcase
             Card(
