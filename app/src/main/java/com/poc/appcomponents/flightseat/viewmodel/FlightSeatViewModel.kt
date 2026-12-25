@@ -28,8 +28,8 @@ data class FlightSeatUiState(
     ),
     val rows: List<List<FlightSeat>> = emptyList(),
     val selectedSeats: List<FlightSeat> = emptyList(),
-    val activeSeatForDialog: FlightSeat? = null,
-    val showSeatDialog: Boolean = false,
+    val activeSeatForPopover: FlightSeat? = null,
+    val showSeatPopover: Boolean = false,
     val totalPassengers: Int = 1,
     val availablePassengerCounts: List<Int> = listOf(1, 2, 3, 4, 5, 6)
 )
@@ -50,7 +50,16 @@ class FlightSeatViewModel : ViewModel() {
     }
 
     fun selectConfig(config: CabinConfigOption) {
-        _uiState.update { it.copy(selectedConfig = config, selectedSeats = emptyList()) }
+        // The seats are regenerated, so closing the popover here keeps it from pointing at a seat
+        // that no longer exists.
+        _uiState.update {
+            it.copy(
+                selectedConfig = config,
+                selectedSeats = emptyList(),
+                showSeatPopover = false,
+                activeSeatForPopover = null
+            )
+        }
         generateSeatsForConfig(config)
     }
 
@@ -119,24 +128,32 @@ class FlightSeatViewModel : ViewModel() {
         _uiState.update { it.copy(rows = generatedRows) }
     }
 
+    /**
+     * Tapping a seat is the selection — there is no confirm step.
+     *
+     * Tapping an available seat selects it and puts the popover on it, taking it off whichever seat
+     * held it before; tapping a selected seat unselects it, and the popover goes with it. A tap
+     * that would take the selection past the passenger count changes no selection at all: the
+     * popover closes and the snackbar says why.
+     */
     fun onSeatClicked(seat: FlightSeat) {
         if (seat.status == SeatStatus.OCCUPIED) return
-        _uiState.update { it.copy(activeSeatForDialog = seat, showSeatDialog = true) }
-    }
 
-    fun dismissSeatDialog() {
-        _uiState.update { it.copy(showSeatDialog = false, activeSeatForDialog = null) }
-    }
-
-    fun confirmSeatSelection(seat: FlightSeat) {
         val state = _uiState.value
         val isAlreadySelected = state.selectedSeats.any { it.id == seat.id }
 
         if (!isAlreadySelected && state.selectedSeats.size >= state.totalPassengers) {
-            // Dismiss dialog and show snackbar limit error
-            _uiState.update { it.copy(showSeatDialog = false, activeSeatForDialog = null) }
+            val passengerLabel = "passenger${if (state.totalPassengers > 1) "s" else ""}"
+            // Nothing gets selected, so nothing should be pointed at either: the seats that are
+            // already chosen stay as they are, without the popover sitting on the seat that was
+            // refused.
+            _uiState.update { it.copy(showSeatPopover = false, activeSeatForPopover = null) }
             viewModelScope.launch {
-                _uiEffect.send(FlightSeatUiEffect.ShowSnackbar("Cannot select more than ${state.totalPassengers} passenger${if (state.totalPassengers > 1) "s" else ""}"))
+                _uiEffect.send(
+                    FlightSeatUiEffect.ShowSnackbar(
+                        "Cannot select more than ${state.totalPassengers} $passengerLabel"
+                    )
+                )
             }
             return
         }
@@ -160,10 +177,16 @@ class FlightSeatViewModel : ViewModel() {
             }
             currentState.copy(
                 rows = updatedRows,
-                showSeatDialog = false,
-                activeSeatForDialog = null,
-                selectedSeats = newSelectedSeats
+                selectedSeats = newSelectedSeats,
+                // The popover follows the tap: it lands on this seat, and unselecting takes it away.
+                showSeatPopover = !isAlreadySelected,
+                activeSeatForPopover = if (isAlreadySelected) null else seat
             )
         }
+    }
+
+    /** Closes the seat popover without touching the selection. */
+    fun dismissSeatPopover() {
+        _uiState.update { it.copy(showSeatPopover = false, activeSeatForPopover = null) }
     }
 }

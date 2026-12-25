@@ -1,11 +1,21 @@
 package com.poc.appcomponents.flightseat.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,7 +30,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -28,7 +40,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,12 +57,16 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.poc.appcomponents.flightseat.data.FlightSeat
 import com.poc.appcomponents.flightseat.data.SeatStatus
 import com.poc.appcomponents.flightseat.data.priceLabel
+import kotlinx.coroutines.flow.drop
+import kotlin.math.hypot
 
 private val SeatSpacing = 4.dp
 private val RowSpacing = 4.dp
@@ -64,14 +83,26 @@ private const val SeatLabelRatio = 0.33f
 /** Keeps seats off the screen edge when the row would otherwise fit exactly. */
 private val LayoutSlack = 12.dp
 
-/** How many rows from the bottom the popover moves to the top of the map. */
-private const val BottomRowsThreshold = 2
+/** Gap under the column-letters header. The popover's anchor math measures the header with it. */
+private val HeaderBottomPadding = 8.dp
+
+/** How long the popover takes to fade in on the tapped seat, and to fade off a seat it leaves. */
+private const val PopoverFadeInMillis = 190
+private const val PopoverFadeOutMillis = 150
+
+/** Longest slide the popover gives as a hint of its journey between two seats. */
+private val PopoverTravelHint = 40.dp
+
+/** How much of the distance to the seat it left the popover replays as that slide. */
+private const val PopoverTravelShare = 0.4f
 
 /**
  * Interactive cabin seat map.
  *
  * Must be given a bounded height (e.g. `Modifier.weight(1f)` inside a `Column`), because the
- * seat list scrolls vertically inside it.
+ * seat list scrolls vertically inside it. [activeSeat] floats the seat popover over the rows,
+ * anchored to that seat; the map keeps taking taps everywhere else, so the caller's [onSeatClick]
+ * stays one tap away.
  *
  * @param layoutString cabin layout such as `"ABC DEFG HIJ"` — space separates the aisles.
  * @param rows seats per row, in cabin order, matching [layoutString] column by column.
@@ -82,15 +113,34 @@ fun FlightSeatMap(
     rows: List<List<FlightSeat>>,
     activeSeat: FlightSeat?,
     onSeatClick: (FlightSeat) -> Unit,
-    onDismissDialog: () -> Unit,
-    onConfirmSeat: (FlightSeat) -> Unit,
+    onDismissPopover: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Parsed once per layout rather than on every recomposition and every row.
     val blocks = remember(layoutString) { layoutString.split(" ") }
     val horizontalScrollState = rememberScrollState()
-    // A new cabin layout starts at the left edge instead of a stale scroll offset.
-    LaunchedEffect(layoutString) { horizontalScrollState.scrollTo(0) }
+    val listState = rememberLazyListState()
+    // A new cabin layout starts at the top-left instead of a stale scroll offset into rows that
+    // may no longer exist.
+    LaunchedEffect(layoutString) {
+        horizontalScrollState.scrollTo(0)
+        listState.scrollToItem(0)
+    }
+
+    // The map stays live under the popover, so a scroll would otherwise slide the seat out from
+    // under the arrow. Closing the popover on the first scroll keeps that from happening.
+    val dismissPopover by rememberUpdatedState(onDismissPopover)
+    LaunchedEffect(listState, horizontalScrollState) {
+        snapshotFlow {
+            Triple(
+                listState.firstVisibleItemIndex,
+                listState.firstVisibleItemScrollOffset,
+                horizontalScrollState.value
+            )
+        }
+            .drop(1) // the first emission is where the popover was opened, not a scroll
+            .collect { dismissPopover() }
+    }
 
     BoxWithConstraints(
         modifier = modifier
@@ -106,9 +156,9 @@ fun FlightSeatMap(
             rows = rows,
             activeSeat = activeSeat,
             horizontalScrollState = horizontalScrollState,
+            listState = listState,
             onSeatClick = onSeatClick,
-            onDismissDialog = onDismissDialog,
-            onConfirmSeat = onConfirmSeat
+            onDismissPopover = onDismissPopover
         )
     }
 }
@@ -124,9 +174,9 @@ private fun SeatMapContent(
     rows: List<List<FlightSeat>>,
     activeSeat: FlightSeat?,
     horizontalScrollState: ScrollState,
+    listState: LazyListState,
     onSeatClick: (FlightSeat) -> Unit,
-    onDismissDialog: () -> Unit,
-    onConfirmSeat: (FlightSeat) -> Unit
+    onDismissPopover: () -> Unit
 ) {
     val totalSeatsInRow = remember(blocks) { blocks.sumOf { it.length } }
     val aisleGapCount = remember(blocks) { (blocks.size - 1).coerceAtLeast(0) }
@@ -202,6 +252,7 @@ private fun SeatMapContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
+                    state = listState,
                     verticalArrangement = Arrangement.spacedBy(RowSpacing)
                 ) {
                     itemsIndexed(
@@ -220,43 +271,86 @@ private fun SeatMapContent(
             }
         }
 
-        // Floating overlay popover — does not shift the seats underneath it.
-        if (activeSeat != null) {
-            val activeRowIndex = rows.indexOfFirst { row -> row.any { it.id == activeSeat.id } }
+        // Where a seat sits in this overlay's coordinates. Computed per seat because the popover
+        // outlives the tap that opened it: while it fades off one seat it is already fading in on
+        // the next, and each needs its own anchor.
+        //
+        // Reading the scroll offsets here keeps the popover on its seat; a scroll closes it, so
+        // this rarely gets to matter.
+        val anchorFor: (FlightSeat) -> DpOffset = { seat ->
+            val rowIndex = rows.indexOfFirst { row -> row.any { it.id == seat.id } }
                 .takeIf { it >= 0 }
-                ?: (activeSeat.rowNumber - 1).coerceIn(0, (rows.size - 1).coerceAtLeast(0))
-            val isNearBottom = activeRowIndex >= rows.size - BottomRowsThreshold
-            val seatCentre = columnCenters[activeSeat.columnLetter]
-            val arrowBias = if (seatCentre != null && mapWidth > 0.dp) {
-                (((seatCentre + contentOffset) / mapWidth) * 2f - 1f).coerceIn(-1f, 1f)
-            } else {
-                0f
+                ?: (seat.rowNumber - 1).coerceIn(0, (rows.size - 1).coerceAtLeast(0))
+            with(density) {
+                val scrollX = horizontalScrollState.value.toDp()
+                // Rows are a uniform stack, so the tapped row's offset is arithmetic rather than
+                // another measurement pass over the lazy list.
+                val scrollY = (
+                    listState.firstVisibleItemIndex * (seatSize + RowSpacing).toPx() +
+                        listState.firstVisibleItemScrollOffset
+                    ).toDp()
+                DpOffset(
+                    x = (columnCenters[seat.columnLetter] ?: (mapWidth / 2 - contentOffset)) +
+                        contentOffset - scrollX,
+                    y = seatSize + HeaderBottomPadding +
+                        (seatSize + RowSpacing) * rowIndex + seatSize / 2 - scrollY
+                )
             }
+        }
 
-            // Tapping the map outside the popover cancels, the way a dialog scrim would.
-            // Declared before the popover so the popover stays on top for pointer input.
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onDismissDialog
-                    )
-            )
+        // How far the popover replays of the journey from the seat it left, as a hint that it
+        // travelled. Capped, so a seat far across the map does not fling the card in from the edge;
+        // near seats get a share of the real distance, which reads as a short glide.
+        val travelHint: (FlightSeat?, FlightSeat?) -> DpOffset = { from, to ->
+            val start = from?.let(anchorFor)
+            val end = to?.let(anchorFor)
+            if (start == null || end == null) {
+                DpOffset.Zero
+            } else {
+                val delta = DpOffset(end.x - start.x, end.y - start.y)
+                val distance = hypot(delta.x.value, delta.y.value).dp
+                if (distance <= 0.dp) {
+                    DpOffset.Zero
+                } else {
+                    val share = minOf(distance * PopoverTravelShare, PopoverTravelHint) / distance
+                    DpOffset(delta.x * share, delta.y * share)
+                }
+            }
+        }
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(if (isNearBottom) Alignment.TopCenter else Alignment.BottomCenter)
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
+        // Floating popover for the tapped seat. It floats over the rows instead of shifting them,
+        // and the map stays live underneath: the only taps it takes are the ones on the card
+        // itself, so tapping another seat selects that seat and moves the popover there.
+        AnimatedContent(
+            targetState = activeSeat,
+            modifier = Modifier.fillMaxSize(),
+            transitionSpec = {
+                // One card moving, rather than two cards swapping: the popover leaves along the line
+                // between the seats and arrives from the seat it came from, sliding far enough for
+                // the eye to read the journey. The first popover, and a dismissal, have no other end
+                // to travel from or to, so those only fade.
+                val hint = travelHint(initialState, targetState)
+                val hintX = with(density) { hint.x.roundToPx() }
+                val hintY = with(density) { hint.y.roundToPx() }
+                val arrive = tween<IntOffset>(PopoverFadeInMillis, easing = LinearOutSlowInEasing)
+                val depart = tween<IntOffset>(PopoverFadeOutMillis, easing = FastOutLinearInEasing)
+
+                (fadeIn(tween(PopoverFadeInMillis, easing = LinearOutSlowInEasing)) +
+                    slideInHorizontally(arrive) { -hintX } +
+                    slideInVertically(arrive) { -hintY }) togetherWith
+                    (fadeOut(tween(PopoverFadeOutMillis, easing = FastOutLinearInEasing)) +
+                        slideOutHorizontally(depart) { hintX } +
+                        slideOutVertically(depart) { hintY })
+            },
+            label = "seatPopover"
+        ) { seat ->
+            if (seat != null) {
                 SeatPopover(
-                    seat = activeSeat,
-                    arrowBias = arrowBias,
-                    isAbove = isNearBottom,
-                    onDismiss = onDismissDialog,
-                    onConfirm = { onConfirmSeat(activeSeat) }
+                    seat = seat,
+                    anchor = anchorFor(seat),
+                    seatSize = seatSize,
+                    onDismiss = onDismissPopover,
+                    modifier = Modifier.fillMaxSize()
                 )
             }
         }
@@ -272,7 +366,7 @@ private fun ColumnLettersHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 8.dp),
+            .padding(bottom = HeaderBottomPadding),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {

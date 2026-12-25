@@ -74,9 +74,10 @@ fun FlightSeatScreen(
         }
     }
 
-    // While the seat popover is open, back cancels the selection instead of leaving the screen.
-    BackHandler(enabled = uiState.showSeatDialog) {
-        viewModel.dismissSeatDialog()
+    // While the seat popover is open, back closes it instead of leaving the screen. It does not
+    // touch the selection, which only a seat tap changes.
+    BackHandler(enabled = uiState.showSeatPopover) {
+        viewModel.dismissSeatPopover()
     }
 
     Scaffold(
@@ -221,10 +222,9 @@ fun FlightSeatScreen(
                 FlightSeatMap(
                     layoutString = uiState.selectedConfig.layoutString,
                     rows = uiState.rows,
-                    activeSeat = if (uiState.showSeatDialog) uiState.activeSeatForDialog else null,
+                    activeSeat = if (uiState.showSeatPopover) uiState.activeSeatForPopover else null,
                     onSeatClick = viewModel::onSeatClicked,
-                    onDismissDialog = viewModel::dismissSeatDialog,
-                    onConfirmSeat = viewModel::confirmSeatSelection
+                    onDismissPopover = viewModel::dismissSeatPopover
                 )
             }
 
