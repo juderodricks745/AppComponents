@@ -132,9 +132,9 @@ class FlightSeatViewModel : ViewModel() {
      * Tapping a seat is the selection — there is no confirm step.
      *
      * Tapping an available seat selects it and puts the popover on it, taking it off whichever seat
-     * held it before; tapping a selected seat unselects it, and the popover goes with it. A tap
-     * that would take the selection past the passenger count changes no selection at all: the
-     * popover closes and the snackbar says why.
+     * held it before; tapping a selected seat unselects it, and the popover goes with it. With the
+     * passenger count already full, a tap that lands anywhere but a selected seat closes the
+     * popover and changes nothing else: the tap that dismisses the popover must not also nag.
      */
     fun onSeatClicked(seat: FlightSeat) {
         if (seat.status == SeatStatus.OCCUPIED) return
@@ -143,17 +143,18 @@ class FlightSeatViewModel : ViewModel() {
         val isAlreadySelected = state.selectedSeats.any { it.id == seat.id }
 
         if (!isAlreadySelected && state.selectedSeats.size >= state.totalPassengers) {
-            val passengerLabel = "passenger${if (state.totalPassengers > 1) "s" else ""}"
-            // Nothing gets selected, so nothing should be pointed at either: the seats that are
-            // already chosen stay as they are, without the popover sitting on the seat that was
-            // refused.
-            _uiState.update { it.copy(showSeatPopover = false, activeSeatForPopover = null) }
-            viewModelScope.launch {
-                _uiEffect.send(
-                    FlightSeatUiEffect.ShowSnackbar(
-                        "Cannot select more than ${state.totalPassengers} $passengerLabel"
+            if (state.showSeatPopover) {
+                _uiState.update { it.copy(showSeatPopover = false, activeSeatForPopover = null) }
+            } else {
+                // Nothing was open to put away, so the tap really was a try at one seat too many.
+                val passengerLabel = "passenger${if (state.totalPassengers > 1) "s" else ""}"
+                viewModelScope.launch {
+                    _uiEffect.send(
+                        FlightSeatUiEffect.ShowSnackbar(
+                            "Cannot select more than ${state.totalPassengers} $passengerLabel"
+                        )
                     )
-                )
+                }
             }
             return
         }

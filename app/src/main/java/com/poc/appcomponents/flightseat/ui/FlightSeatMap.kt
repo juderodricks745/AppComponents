@@ -15,6 +15,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,6 +48,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -219,6 +221,9 @@ private fun SeatMapContent(
         }
     }
 
+    // Taps that no seat claims dismiss the popover, so dismissing never depends on a seat tap.
+    val dismissPopover by rememberUpdatedState(onDismissPopover)
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -234,6 +239,11 @@ private fun SeatMapContent(
                         Modifier
                     }
                 )
+                // A tap no seat claims — the aisles, the gaps between rows, the letters header, the
+                // space under the last row — puts the popover away, so dismissing it never needs a
+                // seat tap and the snackbar one would bring. Seats consume their own taps and are
+                // deeper in the hit path, so this never fires for one.
+                .pointerInput(Unit) { detectTapGestures { dismissPopover() } }
         ) {
             Column(
                 modifier = Modifier

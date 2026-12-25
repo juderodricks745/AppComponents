@@ -105,9 +105,9 @@ A rich showcase Android application built with **Jetpack Compose** and **Kotlin*
   - `SeatPopover` anchored to the tapped seat — a floating card with an arrow that touches that exact seat, placed below, above or beside it depending on the room available.
   - Seat details on one pipe-separated line (e.g. `Standard Seat (₹350)  |  Window Seat  |  Personal HD Screen  |  Extra Legroom (+6")`) instead of label/value rows.
   - Tapping a seat selects it outright, with no confirm step; tapping it again unselects it.
-  - The popover is display-only — no Cancel/Confirm — and closes on a tap, on scrolling the map, or on back.
+  - The popover is display-only — no Cancel/Confirm — and closes on a tap anywhere outside it, on scrolling the map, or on back.
   - Moving between seats animates as one card travelling: the old card slides off toward the new seat while the new one slides in from the old seat and grows out of the seat it points at.
-  - Past the passenger count nothing is selected: the popover closes and a snackbar says why.
+  - Past the passenger count nothing is selected: an outside tap simply closes the popover. The limit snackbar appears only when there was no popover open to close.
 
 ### 16. Vertical Stepper (`stepper`)
 - **Description**: Multi-step workflow component with vertical orientation.
