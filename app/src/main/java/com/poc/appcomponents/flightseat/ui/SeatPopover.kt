@@ -124,13 +124,15 @@ fun seatPopoverContainerColor(): Color = MaterialTheme.colorScheme.surfaceVarian
  * A popover arriving on a seat grows out of the point where its arrow meets that seat, so a card
  * that has moved onto a new seat grows into its new place rather than blinking there.
  *
- * @param anchor centre of the tapped seat, in this composable's coordinate space.
+ * @param anchor where the tapped seat is right now. Read during layout rather than during
+ *   composition, so a scroll that moves the seat re-measures the popover instead of recomposing
+ *   the whole map underneath it.
  * @param seatSize edge length of the tapped seat; the arrow starts at the seat's edge.
  */
 @Composable
 fun SeatPopover(
     seat: FlightSeat,
-    anchor: DpOffset,
+    anchor: () -> DpOffset,
     seatSize: Dp,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
@@ -167,9 +169,11 @@ fun SeatPopover(
         }.first()
             .measure(Constraints(maxWidth = maxCardWidth))
 
+        // Read here, in the layout pass: the only thing a scroll has to invalidate is this popover.
+        val anchorPosition = anchor()
         val placement = placePopover(
-            anchorX = anchor.x.toPx(),
-            anchorY = anchor.y.toPx(),
+            anchorX = anchorPosition.x.toPx(),
+            anchorY = anchorPosition.y.toPx(),
             seatHalf = seatSize.toPx() / 2f,
             cardWidth = card.width,
             cardHeight = card.height,

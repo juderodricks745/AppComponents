@@ -37,7 +37,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -130,9 +129,12 @@ fun FlightSeatMap(
     }
 
     // The map stays live under the popover, so a scroll would otherwise slide the seat out from
-    // under the arrow. Closing the popover on the first scroll keeps that from happening.
+    // under the arrow. Closing the popover on the first scroll keeps that from happening — and this
+    // runs only while a popover is open, so a scroll costs the map nothing the rest of the time.
     val dismissPopover by rememberUpdatedState(onDismissPopover)
-    LaunchedEffect(listState, horizontalScrollState) {
+    val popoverOpen = activeSeat != null
+    LaunchedEffect(listState, horizontalScrollState, popoverOpen) {
+        if (!popoverOpen) return@LaunchedEffect
         snapshotFlow {
             Triple(
                 listState.firstVisibleItemIndex,
@@ -140,7 +142,7 @@ fun FlightSeatMap(
                 horizontalScrollState.value
             )
         }
-            .drop(1) // the first emission is where the popover was opened, not a scroll
+            .drop(1) // the first emission is where the popover opened, not a scroll
             .collect { dismissPopover() }
     }
 
@@ -281,42 +283,47 @@ private fun SeatMapContent(
             }
         }
 
-        // Where a seat sits in this overlay's coordinates. Computed per seat because the popover
-        // outlives the tap that opened it: while it fades off one seat it is already fading in on
-        // the next, and each needs its own anchor.
-        //
-        // Reading the scroll offsets here keeps the popover on its seat; a scroll closes it, so
-        // this rarely gets to matter.
-        val anchorFor: (FlightSeat) -> DpOffset = { seat ->
+        // Where a seat sits in the map's own coordinates, before the scroll offsets come off.
+        val seatPosition: (FlightSeat) -> DpOffset = { seat ->
             val rowIndex = rows.indexOfFirst { row -> row.any { it.id == seat.id } }
                 .takeIf { it >= 0 }
                 ?: (seat.rowNumber - 1).coerceIn(0, (rows.size - 1).coerceAtLeast(0))
+            DpOffset(
+                x = (columnCenters[seat.columnLetter] ?: (mapWidth / 2 - contentOffset)) +
+                    contentOffset,
+                y = seatSize + HeaderBottomPadding +
+                    (seatSize + RowSpacing) * rowIndex + seatSize / 2
+            )
+        }
+
+        // The same position on screen right now. The popover reads this in its own layout pass, so
+        // a scroll re-places the popover instead of recomposing the map it floats over.
+        val anchorFor: (FlightSeat) -> DpOffset = { seat ->
+            val position = seatPosition(seat)
             with(density) {
-                val scrollX = horizontalScrollState.value.toDp()
-                // Rows are a uniform stack, so the tapped row's offset is arithmetic rather than
+                // Rows are a uniform stack, so the scrolled row's offset is arithmetic rather than
                 // another measurement pass over the lazy list.
                 val scrollY = (
                     listState.firstVisibleItemIndex * (seatSize + RowSpacing).toPx() +
                         listState.firstVisibleItemScrollOffset
                     ).toDp()
-                DpOffset(
-                    x = (columnCenters[seat.columnLetter] ?: (mapWidth / 2 - contentOffset)) +
-                        contentOffset - scrollX,
-                    y = seatSize + HeaderBottomPadding +
-                        (seatSize + RowSpacing) * rowIndex + seatSize / 2 - scrollY
-                )
+                DpOffset(position.x - horizontalScrollState.value.toDp(), position.y - scrollY)
             }
         }
 
         // How far the popover replays of the journey from the seat it left, as a hint that it
         // travelled. Capped, so a seat far across the map does not fling the card in from the edge;
         // near seats get a share of the real distance, which reads as a short glide.
+        //
+        // Measured on the map rather than on screen: the scroll offsets cancel out of the
+        // difference anyway, and building a transition must not read them, or every scroll frame
+        // would recompose the map.
         val travelHint: (FlightSeat?, FlightSeat?) -> DpOffset = { from, to ->
-            val start = from?.let(anchorFor)
-            val end = to?.let(anchorFor)
-            if (start == null || end == null) {
+            if (from == null || to == null) {
                 DpOffset.Zero
             } else {
+                val start = seatPosition(from)
+                val end = seatPosition(to)
                 val delta = DpOffset(end.x - start.x, end.y - start.y)
                 val distance = hypot(delta.x.value, delta.y.value).dp
                 if (distance <= 0.dp) {
@@ -357,7 +364,7 @@ private fun SeatMapContent(
             if (seat != null) {
                 SeatPopover(
                     seat = seat,
-                    anchor = anchorFor(seat),
+                    anchor = { anchorFor(seat) },
                     seatSize = seatSize,
                     onDismiss = onDismissPopover,
                     modifier = Modifier.fillMaxSize()
@@ -482,10 +489,14 @@ fun SeatButton(
         SeatStatus.OCCUPIED -> "Occupied"
     }
 
-    Surface(
+    // A plain Box rather than a Material3 Surface. Surface applies its own clip to the seat, on top
+    // of the clip below that keeps the ripple inside the rounded corners — a second graphics layer
+    // for every seat on screen, which is the heaviest thing this screen does while scrolling.
+    Box(
         modifier = modifier
             .size(seatSize)
             .clip(SeatCornerShape)
+            .background(color = colors.container, shape = SeatCornerShape)
             .border(1.dp, colors.border, SeatCornerShape)
             .clickable(enabled = isSelectable, onClick = onClick)
             .clearAndSetSemantics {
@@ -503,19 +514,16 @@ fun SeatButton(
                     disabled()
                 }
             },
-        color = colors.container,
-        shape = SeatCornerShape
+        contentAlignment = Alignment.Center
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = seatLabel,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = textSize,
-                    fontWeight = FontWeight.Bold
-                ),
-                color = colors.content,
-                maxLines = 1
-            )
-        }
+        Text(
+            text = seatLabel,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = textSize,
+                fontWeight = FontWeight.Bold
+            ),
+            color = colors.content,
+            maxLines = 1
+        )
     }
 }
