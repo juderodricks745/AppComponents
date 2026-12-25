@@ -6,6 +6,10 @@ enum class SeatTier(val price: Long, val displayName: String) {
     PREMIUM(750L, "Premium Extra Legroom (₹750)")
 }
 
+/** "Free" or "₹350" — one source for the seat map, the popover and the legend. */
+val SeatTier.priceLabel: String
+    get() = if (price == 0L) "Free" else "₹$price"
+
 enum class SeatPosition {
     WINDOW, AISLE, MIDDLE
 }

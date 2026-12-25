@@ -2,14 +2,12 @@ package com.poc.appcomponents.flightseat.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -27,6 +25,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.poc.appcomponents.flightseat.data.FlightSeat
+import com.poc.appcomponents.flightseat.data.priceLabel
 
 @Composable
 fun SeatPopover(
@@ -38,6 +37,7 @@ fun SeatPopover(
     modifier: Modifier = Modifier
 ) {
     val containerColor = MaterialTheme.colorScheme.surfaceVariant
+    val palette = seatPalette()
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -74,12 +74,12 @@ fun SeatPopover(
                     )
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFF2E7D32).copy(alpha = 0.15f)
+                        color = palette.selectedAccent.copy(alpha = 0.15f)
                     ) {
                         Text(
-                            text = if (seat.tier.price == 0L) "Free" else "₹${seat.tier.price}",
+                            text = seat.tier.priceLabel,
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = Color(0xFF2E7D32),
+                            color = palette.selectedAccent,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
@@ -109,8 +109,8 @@ fun SeatPopover(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF2E7D32),
-                            contentColor = Color.White
+                            containerColor = palette.selected,
+                            contentColor = palette.onSelected
                         )
                     ) {
                         Text("Confirm")
@@ -128,35 +128,33 @@ fun SeatPopover(
 
 @Composable
 private fun ArrowIndicator(arrowBias: Float, isUp: Boolean, color: Color) {
-    Box(
+    // Positioned from inside the draw pass, where size.width is already known, so no
+    // BoxWithConstraints (and no extra measure pass) is needed just to read the width.
+    Canvas(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp),
-        contentAlignment = when {
-            arrowBias < -0.3f -> Alignment.CenterStart
-            arrowBias > 0.3f -> Alignment.CenterEnd
-            else -> Alignment.Center
-        }
+            .height(8.dp)
+            .padding(horizontal = 24.dp)
     ) {
-        Canvas(
-            modifier = Modifier
-                .width(20.dp)
-                .height(8.dp)
-        ) {
-            val path = Path().apply {
-                if (isUp) {
-                    moveTo(size.width / 2f, 0f)
-                    lineTo(0f, size.height)
-                    lineTo(size.width, size.height)
-                } else {
-                    moveTo(0f, 0f)
-                    lineTo(size.width, 0f)
-                    lineTo(size.width / 2f, size.height)
-                }
-                close()
+        val halfArrowWidth = 10.dp.toPx()
+        // Slides continuously across the popover instead of snapping between three positions, so
+        // it keeps pointing at the seat under a popover that spans most of the map.
+        val travel = ((size.width - halfArrowWidth * 2f) / 2f).coerceAtLeast(0f)
+        val centreX = size.width / 2f + travel * arrowBias.coerceIn(-1f, 1f)
+
+        val path = Path().apply {
+            if (isUp) {
+                moveTo(centreX, 0f)
+                lineTo(centreX - halfArrowWidth, size.height)
+                lineTo(centreX + halfArrowWidth, size.height)
+            } else {
+                moveTo(centreX - halfArrowWidth, 0f)
+                lineTo(centreX + halfArrowWidth, 0f)
+                lineTo(centreX, size.height)
             }
-            drawPath(path = path, color = color)
+            close()
         }
+        drawPath(path = path, color = color)
     }
 }
 

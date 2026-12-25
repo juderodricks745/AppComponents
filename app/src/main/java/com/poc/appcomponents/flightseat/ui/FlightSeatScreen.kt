@@ -1,5 +1,6 @@
 package com.poc.appcomponents.flightseat.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +47,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.poc.appcomponents.flightseat.data.SeatTier
+import com.poc.appcomponents.flightseat.data.priceLabel
 import com.poc.appcomponents.flightseat.viewmodel.FlightSeatUiEffect
 import com.poc.appcomponents.flightseat.viewmodel.FlightSeatViewModel
 
@@ -69,6 +72,11 @@ fun FlightSeatScreen(
                 }
             }
         }
+    }
+
+    // While the seat popover is open, back cancels the selection instead of leaving the screen.
+    BackHandler(enabled = uiState.showSeatDialog) {
+        viewModel.dismissSeatDialog()
     }
 
     Scaffold(
@@ -188,18 +196,18 @@ fun FlightSeatScreen(
                 }
             }
 
-            // Legend Row
+            // Legend Row — drawn from the same colour sources as the map, so the two cannot drift
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                LegendItem(color = MaterialTheme.colorScheme.surfaceContainerHigh, label = "Free")
-                LegendItem(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f), label = "< ₹500")
-                LegendItem(color = MaterialTheme.colorScheme.tertiaryContainer, label = "> ₹500")
-                LegendItem(color = Color(0xFF2E7D32), label = "Selected")
-                LegendItem(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), label = "Occupied")
+                LegendItem(color = seatTierColors(SeatTier.FREE).container, label = SeatTier.FREE.priceLabel)
+                LegendItem(color = seatTierColors(SeatTier.STANDARD).container, label = SeatTier.STANDARD.priceLabel)
+                LegendItem(color = seatTierColors(SeatTier.PREMIUM).container, label = SeatTier.PREMIUM.priceLabel)
+                LegendItem(color = selectedSeatColors().container, label = "Selected")
+                LegendItem(color = occupiedSeatColors().container, label = "Occupied")
             }
 
             Spacer(modifier = Modifier.height(8.dp))
