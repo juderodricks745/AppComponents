@@ -57,6 +57,12 @@ import com.poc.appcomponents.stepper.ui.VerticalStepperScreen
 import com.poc.appcomponents.privacytext.ui.PrivacyTextScreen
 import com.poc.appcomponents.expandabletext.ui.ExpandableTextScreen
 import com.poc.appcomponents.flightseat.ui.FlightSeatScreen
+import com.poc.appcomponents.filterchipgroup.ui.FilterChipGroupScreen
+import com.poc.appcomponents.statusbadge.ui.StatusBadgeScreen
+import com.poc.appcomponents.loadingbutton.ui.LoadingButtonScreen
+import com.poc.appcomponents.shimmer.ui.ShimmerScreen
+import com.poc.appcomponents.alertbanner.ui.AlertBannerScreen
+import com.poc.appcomponents.searchbar.ui.SearchBarScreen
 
 /**
  * Available screen destinations in the AppComponents catalog.
@@ -79,6 +85,12 @@ sealed interface AppDestination {
     data object PrivacyTextFullScreen : AppDestination
     data object ExpandableTextFullScreen : AppDestination
     data object FlightSeatFullScreen : AppDestination
+    data object FilterChipGroupFullScreen : AppDestination
+    data object StatusBadgeFullScreen : AppDestination
+    data object LoadingButtonFullScreen : AppDestination
+    data object ShimmerFullScreen : AppDestination
+    data object AlertBannerFullScreen : AppDestination
+    data object SearchBarFullScreen : AppDestination
 }
 
 /**
@@ -164,6 +176,24 @@ fun MainScreen(
                         },
                         onOpenFlightSeatFullScreen = {
                             currentDestination = AppDestination.FlightSeatFullScreen
+                        },
+                        onOpenFilterChipGroupFullScreen = {
+                            currentDestination = AppDestination.FilterChipGroupFullScreen
+                        },
+                        onOpenStatusBadgeFullScreen = {
+                            currentDestination = AppDestination.StatusBadgeFullScreen
+                        },
+                        onOpenLoadingButtonFullScreen = {
+                            currentDestination = AppDestination.LoadingButtonFullScreen
+                        },
+                        onOpenShimmerFullScreen = {
+                            currentDestination = AppDestination.ShimmerFullScreen
+                        },
+                        onOpenAlertBannerFullScreen = {
+                            currentDestination = AppDestination.AlertBannerFullScreen
+                        },
+                        onOpenSearchBarFullScreen = {
+                            currentDestination = AppDestination.SearchBarFullScreen
                         }
                     )
                 }
@@ -299,6 +329,54 @@ fun MainScreen(
                         }
                     )
                 }
+
+                is AppDestination.FilterChipGroupFullScreen -> {
+                    FilterChipGroupScreen(
+                        onNavigateBack = {
+                            currentDestination = AppDestination.Home
+                        }
+                    )
+                }
+
+                is AppDestination.StatusBadgeFullScreen -> {
+                    StatusBadgeScreen(
+                        onNavigateBack = {
+                            currentDestination = AppDestination.Home
+                        }
+                    )
+                }
+
+                is AppDestination.LoadingButtonFullScreen -> {
+                    LoadingButtonScreen(
+                        onNavigateBack = {
+                            currentDestination = AppDestination.Home
+                        }
+                    )
+                }
+
+                is AppDestination.ShimmerFullScreen -> {
+                    ShimmerScreen(
+                        onNavigateBack = {
+                            currentDestination = AppDestination.Home
+                        }
+                    )
+                }
+
+                is AppDestination.AlertBannerFullScreen -> {
+                    AlertBannerScreen(
+                        onNavigateBack = {
+                            currentDestination = AppDestination.Home
+                        }
+                    )
+                }
+
+                is AppDestination.SearchBarFullScreen -> {
+                    SearchBarScreen(
+                        onNavigateBack = {
+                            currentDestination = AppDestination.Home
+                        }
+                    )
+                }
             }
         }
 
@@ -350,6 +428,12 @@ private fun HomeScreen(
     onOpenPrivacyTextFullScreen: () -> Unit,
     onOpenExpandableTextFullScreen: () -> Unit,
     onOpenFlightSeatFullScreen: () -> Unit,
+    onOpenFilterChipGroupFullScreen: () -> Unit,
+    onOpenStatusBadgeFullScreen: () -> Unit,
+    onOpenLoadingButtonFullScreen: () -> Unit,
+    onOpenShimmerFullScreen: () -> Unit,
+    onOpenAlertBannerFullScreen: () -> Unit,
+    onOpenSearchBarFullScreen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -387,6 +471,198 @@ private fun HomeScreen(
             )
 
             Spacer(modifier = Modifier.height(8.dp))
+
+            // Card for Scrollable Filter Chip Group
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Scrollable Filter Chip Group",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "Horizontally scrolling chip group supporting single-selection and multi-selection with badge counters and check icons.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = onOpenFilterChipGroupFullScreen,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Open Filter Chip Group Showcase", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+
+            // Card for Status Indicator Pill & Badge
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Status Indicator Pill & Badge",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                    Text(
+                        text = "Semantic status pills with indicator dots, contrast color containers, and live pulsing animation.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = onOpenStatusBadgeFullScreen,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Open Status Badge Showcase", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+
+            // Card for Async Loading Button
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Async Loading Button",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+                    Text(
+                        text = "Buttons that handle async network tasks by morphing into spinners and transitioning to success or error icons.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = onOpenLoadingButtonFullScreen,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Open Async Loading Button Showcase", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+
+            // Card for Shimmer / Skeleton Placeholder Box
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Shimmer / Skeleton Placeholder Box",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "Reusable shimmer gradient sweep effect for placeholder loading states in lists, profiles, and media cards.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = onOpenShimmerFullScreen,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Open Shimmer Skeleton Showcase", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+
+            // Card for Inline Banner / Alert Notice
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Inline Banner / Alert Notice",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Text(
+                        text = "Contextual inline alert banners supporting semantic color variants, action buttons, and dismiss controls.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = onOpenAlertBannerFullScreen,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Open Alert Banner Showcase", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+
+            // Card for Reusable Search Bar Widget
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Reusable Search Bar Widget",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "Standalone OutlinedTextField search bar with leading search icon, clear button, and real-time filtering.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = onOpenSearchBarFullScreen,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Open Search Bar Showcase", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
 
             // Card for Interactive Flight Seat Selection
             Card(
