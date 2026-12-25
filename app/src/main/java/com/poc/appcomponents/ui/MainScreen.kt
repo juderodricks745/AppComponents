@@ -63,6 +63,10 @@ import com.poc.appcomponents.loadingbutton.ui.LoadingButtonScreen
 import com.poc.appcomponents.shimmer.ui.ShimmerScreen
 import com.poc.appcomponents.alertbanner.ui.AlertBannerScreen
 import com.poc.appcomponents.searchbar.ui.SearchBarScreen
+import com.poc.appcomponents.rangeslider.ui.RangeSliderScreen
+import com.poc.appcomponents.expandablesearch.ui.ExpandableSearchScreen
+import com.poc.appcomponents.copysnippet.ui.CopySnippetScreen
+import com.poc.appcomponents.sheetheader.ui.SheetHeaderScreen
 
 /**
  * Available screen destinations in the AppComponents catalog.
@@ -91,6 +95,10 @@ sealed interface AppDestination {
     data object ShimmerFullScreen : AppDestination
     data object AlertBannerFullScreen : AppDestination
     data object SearchBarFullScreen : AppDestination
+    data object RangeSliderFullScreen : AppDestination
+    data object ExpandableSearchFullScreen : AppDestination
+    data object CopySnippetFullScreen : AppDestination
+    data object SheetHeaderFullScreen : AppDestination
 }
 
 /**
@@ -194,6 +202,18 @@ fun MainScreen(
                         },
                         onOpenSearchBarFullScreen = {
                             currentDestination = AppDestination.SearchBarFullScreen
+                        },
+                        onOpenRangeSliderFullScreen = {
+                            currentDestination = AppDestination.RangeSliderFullScreen
+                        },
+                        onOpenExpandableSearchFullScreen = {
+                            currentDestination = AppDestination.ExpandableSearchFullScreen
+                        },
+                        onOpenCopySnippetFullScreen = {
+                            currentDestination = AppDestination.CopySnippetFullScreen
+                        },
+                        onOpenSheetHeaderFullScreen = {
+                            currentDestination = AppDestination.SheetHeaderFullScreen
                         }
                     )
                 }
@@ -377,6 +397,38 @@ fun MainScreen(
                         }
                     )
                 }
+
+                is AppDestination.RangeSliderFullScreen -> {
+                    RangeSliderScreen(
+                        onNavigateBack = {
+                            currentDestination = AppDestination.Home
+                        }
+                    )
+                }
+
+                is AppDestination.ExpandableSearchFullScreen -> {
+                    ExpandableSearchScreen(
+                        onNavigateBack = {
+                            currentDestination = AppDestination.Home
+                        }
+                    )
+                }
+
+                is AppDestination.CopySnippetFullScreen -> {
+                    CopySnippetScreen(
+                        onNavigateBack = {
+                            currentDestination = AppDestination.Home
+                        }
+                    )
+                }
+
+                is AppDestination.SheetHeaderFullScreen -> {
+                    SheetHeaderScreen(
+                        onNavigateBack = {
+                            currentDestination = AppDestination.Home
+                        }
+                    )
+                }
             }
         }
 
@@ -434,6 +486,10 @@ private fun HomeScreen(
     onOpenShimmerFullScreen: () -> Unit,
     onOpenAlertBannerFullScreen: () -> Unit,
     onOpenSearchBarFullScreen: () -> Unit,
+    onOpenRangeSliderFullScreen: () -> Unit,
+    onOpenExpandableSearchFullScreen: () -> Unit,
+    onOpenCopySnippetFullScreen: () -> Unit,
+    onOpenSheetHeaderFullScreen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -472,6 +528,134 @@ private fun HomeScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            // Card for Dual-Thumb Range Slider
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Dual-Thumb Range Slider",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "Material 3 RangeSlider component configured for filtering numeric ranges such as price bounds and demographics.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = onOpenRangeSliderFullScreen,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Open Range Slider Showcase", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+
+            // Card for Expandable Search Bar
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Expandable Search Bar",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                    Text(
+                        text = "A search icon button that smoothly expands into a full-width search input bar upon tap.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = onOpenExpandableSearchFullScreen,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Open Expandable Search Showcase", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+
+            // Card for Copy-to-Clipboard Snippet Card
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Copy-to-Clipboard Snippet Card",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+                    Text(
+                        text = "Code and text snippet display cards with built-in clipboard copy action and animated checkmark feedback.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = onOpenCopySnippetFullScreen,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Open Copy Snippet Showcase", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+
+            // Card for Pill Drag Handle Bottom Sheet Header
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Pill Drag Handle Bottom Sheet Header",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "Reusable bottom sheet header component featuring a pill drag handle, title, subtitle, and close button.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = onOpenSheetHeaderFullScreen,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Open Sheet Header Showcase", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+
             // Card for Scrollable Filter Chip Group
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -490,7 +674,7 @@ private fun HomeScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Horizontally scrolling chip group supporting single-selection and multi-selection with badge counters and check icons.",
+                        text = "Wrapping chip group supporting single-selection and multi-selection with badge counters and check icons.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
