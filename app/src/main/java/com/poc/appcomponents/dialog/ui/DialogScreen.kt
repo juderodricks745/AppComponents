@@ -2,6 +2,7 @@ package com.poc.appcomponents.dialog.ui
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -109,130 +110,135 @@ fun DialogScreenContent(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         modifier = modifier.fillMaxSize()
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(24.dp)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = "Material 3 & SwiftUI-Inspired Dialogs",
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(
+                    text = "Material 3 & SwiftUI-Inspired Dialogs",
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center
+                )
 
-            Text(
-                text = "Fully slot-based dialog composable. Optional icon, title, description, and actions slots with zero spacing when absent.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
+                Text(
+                    text = "Fully slot-based dialog composable. Optional icon, title, description, and actions slots with zero spacing when absent.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-            // Buttons triggering all 6 dialog variants
-            DialogTriggerButton(
-                title = "1. Confirmation Dialog",
-                subtitle = "Icon, Title, Description & 2 Action Buttons (Delete / Cancel)",
-                onClick = {
-                    onAction(
-                        DialogUiAction.ShowDialog(
-                            DialogType.Confirmation(
-                                title = "Delete Account?",
-                                message = "Are you sure you want to permanently delete your account? This action cannot be undone and all stored data will be lost."
+                // Buttons triggering all 6 dialog variants
+                DialogTriggerButton(
+                    title = "1. Confirmation Dialog",
+                    subtitle = "Icon, Title, Description & 2 Action Buttons (Delete / Cancel)",
+                    onClick = {
+                        onAction(
+                            DialogUiAction.ShowDialog(
+                                DialogType.Confirmation(
+                                    title = "Delete Account?",
+                                    message = "Are you sure you want to permanently delete your account? This action cannot be undone and all stored data will be lost."
+                                )
                             )
                         )
-                    )
-                }
-            )
+                    }
+                )
 
-            DialogTriggerButton(
-                title = "2. Success Dialog",
-                subtitle = "Icon, Title, Description & 1 Action Button (Done)",
-                onClick = {
-                    onAction(
-                        DialogUiAction.ShowDialog(
-                            DialogType.Success(
-                                title = "Payment Successful",
-                                message = "Your booking payment of ₹2,499 has been processed successfully. Transaction ID: TXN987654321."
+                DialogTriggerButton(
+                    title = "2. Success Dialog",
+                    subtitle = "Icon, Title, Description & 1 Action Button (Done)",
+                    onClick = {
+                        onAction(
+                            DialogUiAction.ShowDialog(
+                                DialogType.Success(
+                                    title = "Payment Successful",
+                                    message = "Your booking payment of ₹2,499 has been processed successfully. Transaction ID: TXN987654321."
+                                )
                             )
                         )
-                    )
-                }
-            )
+                    }
+                )
 
-            DialogTriggerButton(
-                title = "3. Error Dialog",
-                subtitle = "Icon, Title, Description & Retry/Cancel Actions",
-                onClick = {
-                    onAction(
-                        DialogUiAction.ShowDialog(
-                            DialogType.Error(
-                                title = "Connection Failed",
-                                message = "Unable to connect to the payment gateway server. Please check your internet network and try again."
+                DialogTriggerButton(
+                    title = "3. Error Dialog",
+                    subtitle = "Icon, Title, Description & Retry/Cancel Actions",
+                    onClick = {
+                        onAction(
+                            DialogUiAction.ShowDialog(
+                                DialogType.Error(
+                                    title = "Connection Failed",
+                                    message = "Unable to connect to the payment gateway server. Please check your internet network and try again."
+                                )
                             )
                         )
-                    )
-                }
-            )
+                    }
+                )
 
-            DialogTriggerButton(
-                title = "4. Loading Dialog",
-                subtitle = "Progress Spinner, Title, Description & Non-cancellable",
-                onClick = {
-                    onAction(
-                        DialogUiAction.ShowDialog(
-                            DialogType.Loading(
-                                message = "Please wait while we initialize your account settings..."
+                DialogTriggerButton(
+                    title = "4. Loading Dialog",
+                    subtitle = "Progress Spinner, Title, Description & Non-cancellable",
+                    onClick = {
+                        onAction(
+                            DialogUiAction.ShowDialog(
+                                DialogType.Loading(
+                                    message = "Please wait while we initialize your account settings..."
+                                )
                             )
                         )
-                    )
-                }
-            )
+                    }
+                )
 
-            DialogTriggerButton(
-                title = "5. Information Dialog",
-                subtitle = "Title & Long Scrollable Description (No Icon or Action Buttons)",
-                onClick = {
-                    onAction(
-                        DialogUiAction.ShowDialog(
-                            DialogType.Info(
-                                title = "Terms & Privacy Policy",
-                                message = "By continuing to use this application, you agree to our Terms of Service and Privacy Policy. We collect minimal telemetry data to improve application reliability and performance across devices. All payment processing complies with PCI-DSS security standards.\n\nParagraph 2: Data Encryption\nAll sensitive user identifiers and access tokens are encrypted at rest using AES-256 GCM encryption keys stored in the Android KeyStore system."
+                DialogTriggerButton(
+                    title = "5. Information Dialog",
+                    subtitle = "Title & Long Scrollable Description (No Icon or Action Buttons)",
+                    onClick = {
+                        onAction(
+                            DialogUiAction.ShowDialog(
+                                DialogType.Info(
+                                    title = "Terms & Privacy Policy",
+                                    message = "By continuing to use this application, you agree to our Terms of Service and Privacy Policy. We collect minimal telemetry data to improve application reliability and performance across devices. All payment processing complies with PCI-DSS security standards.\n\nParagraph 2: Data Encryption\nAll sensitive user identifiers and access tokens are encrypted at rest using AES-256 GCM encryption keys stored in the Android KeyStore system."
+                                )
                             )
                         )
-                    )
-                }
-            )
+                    }
+                )
 
-            DialogTriggerButton(
-                title = "6. Three-Actions Dialog",
-                subtitle = "Icon, Title, Description & 3 Action Options (CSV, PDF, Excel)",
-                onClick = {
-                    onAction(
-                        DialogUiAction.ShowDialog(
-                            DialogType.ThreeActions(
-                                title = "Export Billing Report",
-                                message = "Select your preferred file format to download your detailed annual transaction history."
+                DialogTriggerButton(
+                    title = "6. Three-Actions Dialog",
+                    subtitle = "Icon, Title, Description & 3 Action Options (CSV, PDF, Excel)",
+                    onClick = {
+                        onAction(
+                            DialogUiAction.ShowDialog(
+                                DialogType.ThreeActions(
+                                    title = "Export Billing Report",
+                                    message = "Select your preferred file format to download your detailed annual transaction history."
+                                )
                             )
                         )
-                    )
-                }
+                    }
+                )
+            }
+
+            // Active Dialog Host overlay
+            DialogHost(
+                dialogType = uiState.activeDialog,
+                onDismissRequest = { onAction(DialogUiAction.DismissDialog) },
+                onConfirm = { onAction(DialogUiAction.OnConfirmClicked) },
+                onRetry = { onAction(DialogUiAction.OnRetryClicked) },
+                onOptionSelected = { index -> onAction(DialogUiAction.OnActionOptionClicked(index)) }
             )
         }
-
-        // Active Dialog Host
-        DialogHost(
-            dialogType = uiState.activeDialog,
-            onDismissRequest = { onAction(DialogUiAction.DismissDialog) },
-            onConfirm = { onAction(DialogUiAction.OnConfirmClicked) },
-            onRetry = { onAction(DialogUiAction.OnRetryClicked) },
-            onOptionSelected = { index -> onAction(DialogUiAction.OnActionOptionClicked(index)) }
-        )
     }
 }
 
