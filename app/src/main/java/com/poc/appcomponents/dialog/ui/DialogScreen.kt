@@ -276,3 +276,11 @@ private fun DialogTriggerButton(
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+fun DialogScreenPreview() {
+    com.poc.appcomponents.ui.theme.AppComponentsTheme {
+        DialogScreen()
+    }
+}

@@ -30,18 +30,24 @@ A rich showcase Android application built with **Jetpack Compose** and **Kotlin*
   - `DateRangeWheelDialog` for selecting date ranges with spinning wheel selectors.
   - `SingleWheelPicker` and `DateWheelPicker`.
   - MVI architecture managed via `DateWheelViewModel`.
+- **Preview**:
+  ![Date Wheel Screen Showcase](screenshots/DateWheelScreen.png)
 
 ### 3. Dialogs (`dialog`)
 - **Description**: Reusable, customizable dialog hosting and alert system.
 - **Key Features**:
   - `AppDialog` and `DialogHost` for handling various dialog types (success, warning, confirmation, custom).
   - MVI state management through `DialogViewModel`.
+- **Preview**:
+  ![Dialog Screen Showcase](screenshots/DialogScreen.png)
 
 ### 4. Gradient Card (`gradientcard`)
 - **Description**: Advanced visual cards featuring gradient borders and dynamic styling.
 - **Key Features**:
   - `GradientBorderCard` with custom border strokes and glowing gradient effects.
   - Interactive configuration options in `GradientCardScreen`.
+- **Preview**:
+  ![Gradient Card Screen Showcase](screenshots/GradientCardScreen.png)
 
 ### 5. Inverted Text (`invertedtext`)
 - **Description**: Visual text effect component with high-contrast background inversion.

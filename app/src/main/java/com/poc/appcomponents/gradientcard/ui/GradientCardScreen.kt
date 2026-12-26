@@ -466,3 +466,11 @@ private fun ExampleSectionTitle(number: Int, title: String) {
         )
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+fun GradientCardScreenPreview() {
+    com.poc.appcomponents.ui.theme.AppComponentsTheme {
+        GradientCardScreen()
+    }
+}

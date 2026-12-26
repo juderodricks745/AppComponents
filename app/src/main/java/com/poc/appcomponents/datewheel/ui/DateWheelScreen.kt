@@ -340,3 +340,11 @@ fun DateWheelScreenContent(
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+fun DateWheelScreenPreview() {
+    com.poc.appcomponents.ui.theme.AppComponentsTheme {
+        DateWheelScreen()
+    }
+}
