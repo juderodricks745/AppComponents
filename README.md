@@ -97,19 +97,7 @@ A rich showcase Android application built with **Jetpack Compose** and **Kotlin*
   - `ExpandableTextCard` with visual overflow detection (`hasVisualOverflow`) and conditional "Read More..." toggle.
   - Animated height expansion (`animateContentSize`) and configurable collapsed max lines.
 
-### 15. Interactive Flight Seat Selection (`flightseat`)
-- **Description**: Dynamic cabin seating map supporting flexible backend layout strings ('2-3-2', '3-4-3', '5-5'), aisle gaps, and tier pricing colors.
-- **Key Features**:
-  - `FlightSeatMap` dynamically parsing layout configuration strings with aisle spacing.
-  - Color-coded seat tiers: Free (default), Less than ₹500 (<₹500), More than ₹500 (>₹500), Selected, and Occupied.
-  - `SeatPopover` anchored to the tapped seat — a floating card with an arrow that touches that exact seat, placed below, above or beside it depending on the room available.
-  - Seat details on one pipe-separated line (e.g. `Standard Seat (₹350)  |  Window Seat  |  Personal HD Screen  |  Extra Legroom (+6")`) instead of label/value rows.
-  - Tapping a seat selects it outright, with no confirm step; tapping it again unselects it.
-  - The popover is display-only — no Cancel/Confirm — and closes on a tap anywhere outside it, on scrolling the map, or on back.
-  - Moving between seats animates as one card travelling: the old card slides off toward the new seat while the new one slides in from the old seat and grows out of the seat it points at.
-  - Past the passenger count nothing is selected: an outside tap simply closes the popover. The limit snackbar appears only when there was no popover open to close.
-
-### 16. Vertical Stepper (`stepper`)
+### 15. Vertical Stepper (`stepper`)
 - **Description**: Multi-step workflow component with vertical orientation.
 - **Key Features**:
   - `VerticalStepperScreen` supporting step validation, expansion/collapse, and completion tracking.

@@ -56,7 +56,6 @@ import com.poc.appcomponents.searchablelist.ui.BillerSearchScreen
 import com.poc.appcomponents.stepper.ui.VerticalStepperScreen
 import com.poc.appcomponents.privacytext.ui.PrivacyTextScreen
 import com.poc.appcomponents.expandabletext.ui.ExpandableTextScreen
-import com.poc.appcomponents.flightseat.ui.FlightSeatScreen
 import com.poc.appcomponents.filterchipgroup.ui.FilterChipGroupScreen
 import com.poc.appcomponents.statusbadge.ui.StatusBadgeScreen
 import com.poc.appcomponents.loadingbutton.ui.LoadingButtonScreen
@@ -88,7 +87,6 @@ sealed interface AppDestination {
     data object VerticalStepperFullScreen : AppDestination
     data object PrivacyTextFullScreen : AppDestination
     data object ExpandableTextFullScreen : AppDestination
-    data object FlightSeatFullScreen : AppDestination
     data object FilterChipGroupFullScreen : AppDestination
     data object StatusBadgeFullScreen : AppDestination
     data object LoadingButtonFullScreen : AppDestination
@@ -181,9 +179,6 @@ fun MainScreen(
                         },
                         onOpenExpandableTextFullScreen = {
                             currentDestination = AppDestination.ExpandableTextFullScreen
-                        },
-                        onOpenFlightSeatFullScreen = {
-                            currentDestination = AppDestination.FlightSeatFullScreen
                         },
                         onOpenFilterChipGroupFullScreen = {
                             currentDestination = AppDestination.FilterChipGroupFullScreen
@@ -342,14 +337,6 @@ fun MainScreen(
                     )
                 }
 
-                is AppDestination.FlightSeatFullScreen -> {
-                    FlightSeatScreen(
-                        onNavigateBack = {
-                            currentDestination = AppDestination.Home
-                        }
-                    )
-                }
-
                 is AppDestination.FilterChipGroupFullScreen -> {
                     FilterChipGroupScreen(
                         onNavigateBack = {
@@ -479,7 +466,6 @@ private fun HomeScreen(
     onOpenVerticalStepperFullScreen: () -> Unit,
     onOpenPrivacyTextFullScreen: () -> Unit,
     onOpenExpandableTextFullScreen: () -> Unit,
-    onOpenFlightSeatFullScreen: () -> Unit,
     onOpenFilterChipGroupFullScreen: () -> Unit,
     onOpenStatusBadgeFullScreen: () -> Unit,
     onOpenLoadingButtonFullScreen: () -> Unit,
@@ -848,43 +834,7 @@ private fun HomeScreen(
                 }
             }
 
-            // Card for Interactive Flight Seat Selection
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                )
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        text = "Interactive Flight Seat Selection",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.primary
-                    )
 
-                    Text(
-                        text = "Dynamic cabin seating map supporting flexible backend layout strings ('2-3-2', '3-4-3', '5-5'), aisle gaps, tier pricing colors (Free, <₹500, >₹500), and seat detail popup modals.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Button(
-                        onClick = onOpenFlightSeatFullScreen,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Open Flight Seat Selector", fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                    }
-                }
-            }
 
             // Card for Expandable Read-More Text Showcase
             Card(
