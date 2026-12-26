@@ -21,6 +21,8 @@ A rich showcase Android application built with **Jetpack Compose** and **Kotlin*
   - Month grid view with custom `CalendarDayCell` and `WeekdayHeader`.
   - `TravelDatePicker` and `TravelDateHeader` for check-in/check-out or range selection.
   - Robust date calculations and date utilities (`Java7DateUtils`).
+- **Preview**:
+  ![Calendar Screen Showcase](screenshots/CalendarScreen.png)
 
 ### 2. Date Wheel (`datewheel`)
 - **Description**: Drum-style wheel picker for dates, ranges, and custom values.
